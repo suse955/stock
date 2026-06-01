@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlphaAgent AI</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <span class="brand-mark">AA</span>
+          <span>
+            <strong>AlphaAgent AI</strong>
+            <small>Paper trading MVP</small>
+          </span>
+        </div>
+
+        <nav class="nav-list" aria-label="Application views">
+          <button class="nav-item is-active" data-view="dashboard" type="button">Mission Control</button>
+          <button class="nav-item" data-view="agents" type="button">Agent Workflow</button>
+          <button class="nav-item" data-view="strategy" type="button">Strategy Builder</button>
+          <button class="nav-item" data-view="portfolio" type="button">Portfolio</button>
+          <button class="nav-item" data-view="risk" type="button">Risk Guard</button>
+        </nav>
+
+        <div class="sidebar-status">
+          <span class="status-dot"></span>
+          <span id="market-clock">Market simulator ready</span>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Autonomous trading platform prototype</p>
+            <h1 id="view-title">Mission Control</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="pause-button" type="button" title="Pause or resume market ticks" aria-label="Pause market ticks">||</button>
+            <button class="primary-button" id="run-cycle" type="button">Run Agent Cycle</button>
+            <button class="ghost-button" id="reset-demo" type="button">Reset</button>
+          </div>
+        </header>
+
+        <section class="view is-active" id="dashboard-view" aria-labelledby="view-title">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Portfolio Value</span>
+              <strong id="metric-equity">$0</strong>
+              <small id="metric-equity-change">0.00% today</small>
+            </article>
+            <article class="metric">
+              <span>Sharpe Estimate</span>
+              <strong id="metric-sharpe">0.00</strong>
+              <small>rolling synthetic window</small>
+            </article>
+            <article class="metric">
+              <span>Max Drawdown</span>
+              <strong id="metric-drawdown">0.00%</strong>
+              <small id="metric-drawdown-status">within guardrail</small>
+            </article>
+            <article class="metric">
+              <span>Agent Latency</span>
+              <strong id="metric-latency">0 ms</strong>
+              <small>last decision cycle</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Equity Curve</h2>
+                  <p>Live paper portfolio simulation</p>
+                </div>
+                <span class="badge" id="cycle-count">0 cycles</span>
+              </div>
+              <canvas id="equity-chart" width="980" height="320" aria-label="Portfolio equity curve"></canvas>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Top Signals</h2>
+                  <p>Master agent ranked opportunities</p>
+                </div>
+              </div>
+              <div class="signal-list" id="signal-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Risk Snapshot</h2>
+                  <p>Portfolio guardrail status</p>
+                </div>
+              </div>
+              <div class="risk-stack" id="risk-stack"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Allocation</h2>
+                  <p>Sector and cash exposure</p>
+                </div>
+              </div>
+              <div class="allocation-list" id="allocation-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="agents-view" aria-labelledby="view-title">
+          <div class="split-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Multi-Agent Chain</h2>
+                  <p>Data, signal, risk, execution, and learning loop</p>
+                </div>
+                <button class="primary-button compact" id="run-cycle-agents" type="button">Run</button>
+              </div>
+              <div class="agent-chain" id="agent-chain"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Decision Log</h2>
+                  <p>Explainable trade intent and audit trail</p>
+                </div>
+              </div>
+              <div class="decision-log" id="decision-log"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="strategy-view" aria-labelledby="view-title">
+          <div class="strategy-layout">
+            <section class="panel builder-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Natural Language Strategy Builder</h2>
+                  <p>Plain-language rules converted into a paper strategy</p>
+                </div>
+              </div>
+              <label class="field-label" for="strategy-input">Strategy prompt</label>
+              <textarea id="strategy-input" rows="5">Buy mega-cap tech when 20-period momentum is positive and sentiment is above 60. Limit position size to 12%, exit on 3% gain or 1.5% stop loss.</textarea>
+              <div class="builder-actions">
+                <button class="primary-button" id="parse-strategy" type="button">Parse and Backtest</button>
+                <button class="ghost-button" id="save-strategy" type="button">Save Strategy</button>
+              </div>
+              <div class="parsed-rules" id="parsed-rules"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Backtest Preview</h2>
+                  <p>Synthetic three-year sample path</p>
+                </div>
+                <span class="badge" id="backtest-status">Ready</span>
+              </div>
+              <canvas id="backtest-chart" width="760" height="260" aria-label="Backtest preview chart"></canvas>
+              <div class="backtest-metrics" id="backtest-metrics"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="portfolio-view" aria-labelledby="view-title">
+          <div class="table-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Positions</h2>
+                  <p>Paper holdings and live mark-to-market</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Symbol</th>
+                      <th>Sector</th>
+                      <th>Qty</th>
+                      <th>Avg Cost</th>
+                      <th>Last</th>
+                      <th>Value</th>
+                      <th>P/L</th>
+                    </tr>
+                  </thead>
+                  <tbody id="positions-table"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Orders</h2>
+                  <p>Paper fills from approved agent intents</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Side</th>
+                      <th>Symbol</th>
+                      <th>Qty</th>
+                      <th>Price</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="orders-table"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="risk-view" aria-labelledby="view-title">
+          <div class="risk-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Risk Limits</h2>
+                  <p>Guardian agent enforcement settings</p>
+                </div>
+              </div>
+              <div class="control-grid" id="risk-controls"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Compliance Checks</h2>
+                  <p>Rule engine outputs for the latest cycle</p>
+                </div>
+              </div>
+              <div class="compliance-list" id="compliance-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
